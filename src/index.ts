@@ -83,6 +83,43 @@ export class LevelUpSDK {
       },
       (error) => Promise.reject(error)
     );
+
+    // Response interceptor to handle token refresh
+    this.client.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        const originalRequest = error.config;
+        
+        // If 401 and not already retrying
+        if (error.response?.status === 401 && !originalRequest._retry) {
+          originalRequest._retry = true;
+          
+          try {
+            // Attempt to refresh token
+            const refreshToken = this.config.getToken?.(); // In real implementation, get refresh token
+            const response = await axios.post(`${this.config.baseURL}/auth/refresh`, {
+              refreshToken,
+            });
+            
+            if (response.data.success) {
+              const newTokens = response.data.data.tokens;
+              
+              // Notify app about new tokens
+              this.config.onTokenRefresh?.(newTokens);
+              
+              // Update header and retry
+              originalRequest.headers.Authorization = `Bearer ${newTokens.accessToken}`;
+              return this.client(originalRequest);
+            }
+          } catch (refreshError) {
+            // Token refresh failed, user needs to re-login
+            return Promise.reject(refreshError);
+          }
+        }
+        
+        return Promise.reject(error);
+      }
+    );
   }
 
   // Auth Methods
