@@ -1,37 +1,39 @@
 {
-  "name": "@levelup/sdk",
+  "name": "levelup-sdk",
   "version": "1.0.0",
-  "description": "LevelUp Gamified Productivity SDK - Universal API Client for Web, iOS, Android, and HarmonyOS",
+  "description": "LevelUp Skill System SDK - Universal API client for Web, React Native, and HarmonyOS",
   "main": "dist/index.js",
-  "module": "dist/index.esm.js",
+  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "rollup -c",
-    "dev": "rollup -c -w",
-    "test": "jest",
-    "prepublishOnly": "npm run build"
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest"
   },
   "keywords": [
     "levelup",
+    "skill-system",
     "gamification",
-    "productivity",
-    "api",
-    "sdk"
+    "api-client",
+    "typescript"
   ],
-  "author": "LevelUp Team",
+  "author": "Gorden",
   "license": "MIT",
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^29.0.2",
-    "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-typescript": "^11.1.6",
-    "rollup": "^4.9.6",
-    "tslib": "^2.8.1",
-    "typescript": "^5.3.3"
+    "@types/node": "^20.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
   },
   "dependencies": {
-    "axios": "^1.6.5"
+    "axios": "^1.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GOR6710/levelup-sdk.git"
   }
 }

@@ -1,5 +1,14 @@
-import { AxiosRequestConfig } from 'axios';
-export interface Task {
+interface User {
+    id: string;
+    username: string;
+    email: string;
+    level: number;
+    currentXP: number;
+    maxXP: number;
+    createdAt: string;
+    updatedAt: string;
+}
+interface Task {
     id: string;
     title: string;
     description?: string;
@@ -7,11 +16,20 @@ export interface Task {
     difficulty: 'easy' | 'medium' | 'hard';
     xp: number;
     completed: boolean;
-    completedAt?: string;
+    userId: string;
     createdAt: string;
     updatedAt: string;
 }
-export interface UserStats {
+interface Stat {
+    id: string;
+    name: string;
+    value: number;
+    maxValue: number;
+    icon: string;
+    color: string;
+    userId: string;
+}
+interface UserStats {
     level: number;
     currentXP: number;
     maxXP: number;
@@ -19,57 +37,58 @@ export interface UserStats {
     achievementsCount: number;
     streakDays: number;
 }
-export interface Stat {
-    name: string;
-    value: number;
-    maxValue: number;
-    icon: string;
-    color: string;
-}
-export interface User {
+interface Achievement {
     id: string;
-    email: string;
-    username: string;
-    avatar?: string;
-    createdAt: string;
+    name: string;
+    description: string;
+    icon: string;
+    category: string;
+    requirement: number;
+    unlockedAt?: string;
 }
-export interface AuthTokens {
-    accessToken: string;
-    refreshToken: string;
-    expiresAt: number;
-}
-export interface ApiResponse<T> {
+interface ApiResponse<T> {
     success: boolean;
     data?: T;
     error?: string;
+    message?: string;
 }
-export interface LevelUpSDKConfig {
-    baseURL: string;
-    getToken?: () => string | null;
-    onTokenRefresh?: (tokens: AuthTokens) => void;
+interface LoginCredentials {
+    username: string;
+    password: string;
 }
-export declare class LevelUpSDK {
+interface RegisterCredentials extends LoginCredentials {
+    email: string;
+}
+interface AuthResponse {
+    user: User;
+    accessToken: string;
+    refreshToken: string;
+}
+
+declare class LevelUpAPI {
     private client;
-    private config;
-    constructor(config: LevelUpSDKConfig);
-    login(email: string, password: string): Promise<ApiResponse<{
-        user: User;
-        tokens: AuthTokens;
-    }>>;
-    register(email: string, username: string, password: string): Promise<ApiResponse<{
-        user: User;
-        tokens: AuthTokens;
-    }>>;
+    private token;
+    private refreshToken;
+    private baseURL;
+    constructor(baseURL: string, getToken?: () => string | null);
+    setTokens(accessToken: string, refreshToken: string): void;
+    clearTokens(): void;
+    private refreshAccessToken;
+    register(credentials: RegisterCredentials): Promise<ApiResponse<AuthResponse>>;
+    login(credentials: LoginCredentials): Promise<ApiResponse<AuthResponse>>;
+    logout(): Promise<ApiResponse<void>>;
     getTasks(): Promise<ApiResponse<Task[]>>;
-    createTask(task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'completed'>): Promise<ApiResponse<Task>>;
-    updateTask(id: string, updates: Partial<Task>): Promise<ApiResponse<Task>>;
-    completeTask(id: string): Promise<ApiResponse<Task>>;
-    deleteTask(id: string): Promise<ApiResponse<void>>;
+    createTask(task: Partial<Task>): Promise<ApiResponse<Task>>;
+    updateTask(taskId: string, updates: Partial<Task>): Promise<ApiResponse<Task>>;
+    completeTask(taskId: string): Promise<ApiResponse<Task>>;
+    deleteTask(taskId: string): Promise<ApiResponse<void>>;
     getStats(): Promise<ApiResponse<{
+        stats: any[];
         userStats: UserStats;
-        stats: Stat[];
     }>>;
-    request<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>>;
+    getAchievements(): Promise<ApiResponse<Achievement[]>>;
+    getUser(): Promise<ApiResponse<User>>;
+    updateUser(updates: Partial<User>): Promise<ApiResponse<User>>;
 }
-export * from './types';
-export default LevelUpSDK;
+
+export { type Achievement, type ApiResponse, type AuthResponse, LevelUpAPI, type LoginCredentials, type RegisterCredentials, type Stat, type Task, type User, type UserStats, LevelUpAPI as default };
